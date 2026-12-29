@@ -1,244 +1,55 @@
 <!doctype html>
-<html lang="id"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My Note</title>
-<meta name="theme-color" content="#1b1530">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<style>
-:root{--bg:#000;--ink:#f6f3ff;--card:#17131f;--mute:#a59fb8;color-scheme:dark}
-:root[data-theme=light]{--bg:#fff;--ink:#1b1530;--card:#f5f2fc;--mute:#6d6682;color-scheme:light}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;min-height:100dvh;overflow-x:hidden}
-button,label{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:active,label:active,.card:active{transform:scale(.95)}
-[hidden]{display:none!important}
-#wall{position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#7b61ff,#ff6b57 60%,#ffc145) center/cover}
-#home{padding:calc(env(safe-area-inset-top) + 20px) 14px 130px;max-width:760px;margin:auto}
-.hero{color:#fff;text-shadow:0 2px 14px #000b;min-height:30vh}
-.hero h1{font:italic 700 46px/1.1 Georgia,serif}
-.tray{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(16px);border-radius:30px 30px 18px 18px;padding:14px;min-height:40vh}
-#find{width:100%;border:2px solid #7b61ff;border-radius:16px;padding:11px 16px;background:var(--bg);color:var(--ink);font:inherit}
-.chips{display:flex;gap:8px;margin:12px 0}
-.chips button{padding:8px 16px;border-radius:14px;background:var(--card);font-weight:600}
-.chips .on{background:#7b61ff;color:#fff}
-#panel{background:var(--card);border-radius:18px;padding:12px;margin-bottom:12px}
-#panel p{margin-bottom:8px;overflow-wrap:anywhere}
-#panel button,#panel label{display:inline-block;background:#7b61ff;color:#fff;border-radius:12px;padding:9px 14px;margin:0 6px 6px 0}
-#grid{columns:2 150px;column-gap:10px}
-.card{break-inside:avoid;display:block;width:100%;text-align:left;margin-bottom:10px;border-radius:20px;overflow:hidden;background:var(--card);border-top:7px solid var(--c);box-shadow:0 8px 18px #0004}
-.card img{width:100%;display:block}
-.card span{display:block;padding:10px 12px;overflow-wrap:anywhere}
-.card b{display:block;font:700 18px/1.3 Georgia,serif}
-.card small{color:var(--mute);display:block}
-nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;background:#1b1530;color:#fff;border-radius:28px;padding:8px;box-shadow:0 10px 30px #0008}
-nav button,nav label{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600}
-svg{width:34px;height:34px}
-#new svg{width:66px;height:66px;margin-top:-34px;filter:drop-shadow(0 6px 10px #ff6b5799)}
-#editor{min-height:100dvh;background:var(--bg)}
-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-around;padding:calc(env(safe-area-inset-top) + 6px) 4px 6px;background:var(--card);border-radius:0 0 24px 24px}
-header button,header label{display:flex;flex-direction:column;align-items:center;font-size:11px;min-width:54px}
-#dots{display:flex;gap:12px;margin:6px 0 14px}
-#dots button{width:30px;height:30px;border-radius:11px;background:var(--c)}
-#dots .on{outline:3px solid var(--ink);outline-offset:2px}
-#page{padding:14px 18px 40vh;max-width:720px;margin:auto}
-#title,textarea{width:100%;border:0;outline:0;background:none;color:inherit;font:17px/1.7 system-ui,sans-serif}
-#title{font:700 30px/1.3 Georgia,serif}
-textarea{display:block;resize:none;overflow:hidden;min-height:1.7em}
-figure{position:relative;margin:14px 0;text-align:center}
-figure img,figure video{max-width:100%;max-height:78dvh;border-radius:18px;vertical-align:top}
-figure video{width:100%}
-figure button{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:15px;background:#ff6b57;color:#fff;font-size:26px}
-#msg{position:fixed;left:16px;right:16px;bottom:120px;z-index:5;background:#ffc145;color:#1b1530;padding:12px;border-radius:14px;text-align:center}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<linearGradient id="a" x2="1" y2="1"><stop stop-color="#ffc145"/><stop offset="1" stop-color="#ff6b57"/></linearGradient>
-<linearGradient id="b" x2="1" y2="1"><stop stop-color="#4be3c1"/><stop offset="1" stop-color="#7b61ff"/></linearGradient>
-<symbol id="quill" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="16" fill="url(#a)"/><path d="M36 10C24 11 16 19 15 31l-4 7 7-4c12-1 18-11 18-24z" fill="#fff"/><path d="M13 36L30 17" stroke="#ff6b57" stroke-width="2.5"/></symbol>
-<symbol id="prism" viewBox="0 0 48 48"><path d="M24 4l20 34H4z" fill="url(#b)"/><path d="M24 4v34H4z" fill="#fff" opacity=".35"/><circle cx="35" cy="12" r="6" fill="#ffc145"/></symbol>
-<symbol id="moon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="url(#b)"/><path d="M24 5a19 19 0 010 38c10-10 10-28 0-38z" fill="#1b1530"/><circle cx="16" cy="19" r="5" fill="#ffc145"/></symbol>
-<symbol id="reel" viewBox="0 0 48 48"><rect x="10" y="5" width="34" height="30" rx="9" fill="url(#b)" transform="rotate(8 27 20)"/><rect x="4" y="13" width="34" height="30" rx="9" fill="url(#a)"/><path d="M8 38l10-13 7 8 4-4 6 9z" fill="#fff"/><circle cx="29" cy="21" r="4" fill="#fff"/></symbol>
-<symbol id="gem" viewBox="0 0 48 48"><path d="M13 7h22l10 13-21 23L3 20z" fill="url(#a)"/><path d="M13 7l11 36L35 7z" fill="#fff" opacity=".4"/></symbol>
-<symbol id="door" viewBox="0 0 48 48"><rect x="12" y="4" width="32" height="40" rx="12" fill="url(#b)"/><path d="M22 12L9 24l13 12v-7h12V19H22z" fill="#ffc145"/></symbol>
-<symbol id="shred" viewBox="0 0 48 48"><path d="M9 5h30v22H9z" fill="url(#a)"/><rect x="4" y="22" width="40" height="9" rx="4" fill="#7b61ff"/><path d="M11 33v11M20 33v7M29 33v11M37 33v7" stroke="#4be3c1" stroke-width="5" stroke-linecap="round"/></symbol>
-</defs></svg>
-<div id="wall"></div>
-<main id="home">
-  <div class="hero"><h1>My Note</h1><p id="today"></p></div>
-  <div class="tray">
-    <input id="find" type="search" placeholder="Cari catatan…">
-    <div class="chips"><button id="all" class="on">Semua</button><button id="fav">Favorit</button><button id="tools">Alat</button></div>
-    <div id="panel" hidden>
-      <p id="status"></p>
-      <button id="install">Pasang di ponsel</button><button id="check">Cek penyimpanan</button>
-      <button id="export">Cadangkan</button><label>Pulihkan<input type="file" id="import" accept=".json,application/json" hidden></label>
-      <button id="bgdel">Lepas latar</button>
-    </div>
-    <div id="grid"></div>
-  </div>
-  <nav>
-    <label><svg><use href="#prism"/></svg>Latar<input type="file" accept="image/*" id="bgfile" hidden></label>
-    <button id="new"><svg><use href="#quill"/></svg>Tulis</button>
-    <button class="theme"><svg><use href="#moon"/></svg>Tema</button>
-  </nav>
-</main>
-<section id="editor" hidden>
-  <header>
-    <button id="back"><svg><use href="#door"/></svg>Selesai</button>
-    <label><svg><use href="#reel"/></svg>Sisipkan<input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
-    <button id="star"><svg><use href="#gem"/></svg><span>Favorit</span></button>
-    <button class="theme"><svg><use href="#moon"/></svg>Tema</button>
-    <button id="del"><svg><use href="#shred"/></svg>Hapus</button>
-  </header>
-  <div id="page"><div id="dots"></div><input id="title" placeholder="Judul"><div id="blocks"></div></div>
-</section>
-<div id="msg" role="status" hidden></div>
-<script>
-const $=id=>document.getElementById(id),COL=['#ff6b57','#ffc145','#16b8a6','#7b61ff','#f15bb5'];
-let db,note=null,last=null,timer,urls=[],cards=[],bgUrl,onlyFav=false;
-let conn;
-function open_(){return conn||(conn=new Promise((ok,no)=>{const r=indexedDB.open('mynote',1);
-  r.onupgradeneeded=()=>{r.result.createObjectStore('notes',{keyPath:'id'});r.result.createObjectStore('set')};
-  r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{d.close();conn=null};ok(d)};
-  r.onerror=()=>no(r.error)}).catch(e=>{conn=null;throw e}))}
-async function tx(store,mode,fn,again=true){
-  try{const db=await open_();return await new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));
-    t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||r.error)})}
-  catch(e){if(!again||e?.name==='QuotaExceededError')throw e;conn=null;return tx(store,mode,fn,false)}}
-const bufs=new WeakMap();
-async function pack(n){return{...n,blocks:await Promise.all([...n.blocks].map(async b=>{
-  if(!(b instanceof Blob))return b;
-  if(!bufs.has(b))bufs.set(b,await b.arrayBuffer());
-  return{type:b.type,buf:bufs.get(b)}}))}}
-const unpack=n=>({...n,blocks:n.blocks.map(b=>{if(typeof b==='string'||b instanceof Blob)return b;
-  const x=new Blob([b.buf],{type:b.type});bufs.set(x,b.buf);return x})});
-let queue=Promise.resolve();
-const getAll=async()=>(await tx('notes','readonly',s=>s.getAll())).map(unpack);
-function say(s){$('msg').textContent=s;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)}
-function theme(t){document.documentElement.dataset.theme=t;try{localStorage.theme=t}catch(e){}}
-let t0='dark';try{t0=localStorage.theme||t0}catch(e){}theme(t0);
-document.querySelectorAll('.theme').forEach(b=>b.onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#211b35"><meta name="description" content="A personal, offline-first journal for words, pictures, GIFs and videos.">
+  <link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css"><title>My Notes</title>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="homePage" class="page home-page active">
+      <header class="home-header glass">
+        <button class="icon-button" id="menuButton" aria-label="Menu">☰</button><div class="brand">My Notes<span>your little space</span></div>
+        <div class="header-actions"><button class="icon-button" id="themeToggle" aria-label="Toggle theme">☼</button><button class="icon-button" id="settingsButton" aria-label="Settings">⚙</button></div>
+      </header>
+      <div class="home-center"><div class="empty-mark">✎</div><h1>Your space, your stories.</h1><p>Keep the little things that matter.</p><button class="primary-button" id="homeCreate">＋ Create a note</button></div>
+      <footer class="home-footer"><button class="glass-pill" id="wallpaperButton">▧ <span>Wallpaper</span></button><button class="glass-pill" id="collectionButton">▤ <span>My collection</span></button></footer>
+      <input id="wallpaperInput" type="file" accept="image/*" hidden>
+    </section>
 
-function wall(blob){if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=blob?URL.createObjectURL(blob):null;
-  $('wall').style.backgroundImage=blob?`url("${bgUrl}")`:''}
-async function shrink(file){const u=URL.createObjectURL(file),im=new Image();
-  try{im.src=u;await im.decode();
-    const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(u)}}
-$('bgfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let data;
-  try{data=await shrink(f)}catch(x){return say('Format gambar ini tidak bisa dibaca. Coba JPG atau PNG.')}
-  wall(await(await fetch(data)).blob());
-  try{await tx('set','readwrite',s=>s.put(data,'bg'))}
-  catch(x){say('Latar tampil, tapi belum tersimpan ('+(x?.name||'error')+').')}};
-$('bgdel').onclick=async()=>{wall();try{await tx('set','readwrite',s=>s.delete('bg'))}catch(x){say('Penyimpanan tidak tersedia.')}};
+    <section id="collectionPage" class="page sub-page">
+      <header class="sub-header"><button class="back-button" data-go="home">‹</button><div><h1>My collection</h1><p id="collectionCount">Your saved notes</p></div><button class="icon-button subtle" id="collectionCreate">＋</button></header>
+      <div class="collection-tools"><label class="search-box">⌕ <input id="searchInput" placeholder="Find a note..." autocomplete="off"></label><button class="icon-button subtle" id="sortButton" title="Sort">↕</button></div>
+      <div class="size-control"><span>Cover size</span><input id="coverSize" type="range" min="0" max="3" step="1" value="1"><span id="sizeLabel">Medium</span></div>
+      <div id="notesGrid" class="notes-grid size-1"></div><div id="collectionEmpty" class="collection-empty" hidden><div>✧</div><h2>Nothing here yet</h2><p>Your next story is waiting.</p></div>
+    </section>
 
-async function load(){
-  await queue;const all=(await getAll()).sort((a,b)=>b.time-a.time);
-  cards.forEach(URL.revokeObjectURL);cards=[];$('grid').textContent='';
-  const q=$('find').value.toLowerCase();
-  const list=all.filter(n=>(!onlyFav||n.fav)&&(n.title+' '+n.blocks.filter(b=>typeof b==='string').join(' ')).toLowerCase().includes(q));
-  if(!list.length)$('grid').textContent=all.length?'Tidak ada yang cocok.':'Belum ada catatan. Ketuk Tulis.';
-  list.forEach(n=>{
-    const c=document.createElement('button');c.className='card';c.style.setProperty('--c',n.color||COL[0]);
-    const img=n.blocks.find(b=>typeof b!=='string'&&b.type.startsWith('image/'));
-    if(img){const i=new Image();i.src=URL.createObjectURL(img);cards.push(i.src);i.alt='';c.append(i)}
-    const s=document.createElement('span');
-    for(const [tag,text] of [['b',(n.fav?'★ ':'')+(n.title||'Tanpa judul')],['small',n.blocks.filter(b=>typeof b==='string').join(' ').slice(0,90)],['small',new Date(n.time).toLocaleDateString('id-ID')]]){
-      const el=document.createElement(tag);el.textContent=text;s.append(el)}
-    c.append(s);c.onclick=()=>edit(n);$('grid').append(c)});
-}
-$('find').oninput=load;
-for(const id of ['all','fav'])$(id).onclick=()=>{onlyFav=id==='fav';$('all').classList.toggle('on',!onlyFav);$('fav').classList.toggle('on',onlyFav);load()};
+    <section id="editorPage" class="page editor-page">
+      <header class="editor-header"><button class="back-button" id="editorBack">‹</button><div class="save-status" id="saveStatus">Saved locally</div><button class="icon-button subtle" id="editorMenu">···</button></header>
+      <input id="noteTitle" class="note-title" placeholder="Untitled note">
+      <div class="note-meta"><input id="noteFolder" placeholder="Folder (optional)"><span id="noteDate"></span></div>
+      <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
+        <button data-command="bold" title="Bold"><b>B</b></button><button data-command="italic" title="Italic"><i>I</i></button><button data-command="underline" title="Underline"><u>U</u></button><span class="tool-divider"></span><button data-command="insertUnorderedList" title="Bulleted list">☷</button><button data-command="formatBlock" data-value="blockquote" title="Quote">❞</button><span class="tool-divider"></span><button id="insertImage" title="Insert image">▧</button><button id="insertVideo" title="Insert video">▶</button>
+      </div>
+      <article id="noteBody" class="note-body" contenteditable="true" spellcheck="true" data-placeholder="Start writing something..."></article>
+      <input id="imageInput" type="file" accept="image/*" multiple hidden><input id="videoInput" type="file" accept="video/*" multiple hidden>
+      <div class="editor-bottom"><span>Offline · Stored on this device</span><button id="deleteNote" class="delete-button">Delete note</button></div>
+    </section>
 
-function save(){clearTimeout(timer);if(!note)return queue;
-  note.title=$('title').value;note.time=Date.now();
-  const n={...note,blocks:[...note.blocks]};
-  const empty=!n.title.trim()&&n.blocks.every(b=>typeof b==='string'&&!b.trim());
-  return queue=queue.then(async()=>{const data=empty?null:await pack(n);
-    await tx('notes','readwrite',s=>empty?s.delete(n.id):s.put(data))})
-    .catch(x=>say('Gagal menyimpan ('+(x?.name||'error')+'). Jangan tutup aplikasi, buka Alat lalu Cek penyimpanan.'))}
-function later(){clearTimeout(timer);timer=setTimeout(save,400)}
-function grow(a){const y=scrollY;a.style.height='auto';a.style.height=a.scrollHeight+'px';scrollTo(0,y)}
-function marks(){
-  $('star').querySelector('span').textContent=note.fav?'★ Favorit':'Favorit';
-  $('dots').textContent='';
-  COL.forEach((c,i)=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.setAttribute('aria-label','Warna '+(i+1));
-    if((note.color||COL[0])===c)b.className='on';b.onclick=()=>{note.color=c;marks();save()};$('dots').append(b)})}
-function render(){
-  urls.forEach(URL.revokeObjectURL);urls=[];last=null;$('blocks').textContent='';
-  note.blocks.forEach((b,i)=>{
-    if(typeof b==='string'){
-      const a=document.createElement('textarea');a.value=b;a.rows=1;if(note.blocks.length===1)a.placeholder='Mulai menulis…';
-      a.oninput=()=>{note.blocks[i]=a.value;grow(a);later()};a.onfocus=()=>last={i,a};$('blocks').append(a);
-    }else{
-      const f=document.createElement('figure'),v=b.type.startsWith('video/'),m=document.createElement(v?'video':'img');
-      m.src=URL.createObjectURL(b);urls.push(m.src);if(v){m.controls=true;m.playsInline=true}else m.alt='Lampiran';
-      const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Hapus lampiran');
-      x.onclick=()=>{if(!confirm('Hapus file ini?'))return;
-        note.blocks.splice(i-1,3,[note.blocks[i-1],note.blocks[i+1]].filter(Boolean).join('\n'));render();save()};
-      f.append(m,x);$('blocks').append(f)}});
-  $('blocks').querySelectorAll('textarea').forEach(grow)}
-function show(on){$('editor').hidden=!on;$('home').hidden=$('wall').hidden=on;scrollTo(0,0)}
-function edit(n){note=n;$('title').value=n.title;show(true);marks();render();history.pushState({},'')}
-onpopstate=async()=>{if(!note)return;await save();note=null;urls.forEach(URL.revokeObjectURL);urls=[];show(false);load()};
-$('new').onclick=()=>edit({id:Date.now(),title:'',blocks:[''],time:Date.now()});
-$('back').onclick=()=>history.back();
-$('title').oninput=later;
-$('star').onclick=()=>{note.fav=!note.fav;marks();save()};
-$('del').onclick=async()=>{if(!confirm('Hapus catatan ini?'))return;clearTimeout(timer);const id=note.id;note=null;
-  await(queue=queue.then(()=>tx('notes','readwrite',s=>s.delete(id))));show(false);load();history.back()};
-$('page').onclick=e=>{if(e.target.id==='page')[...$('blocks').querySelectorAll('textarea')].pop().focus()};
-$('files').onchange=async e=>{const files=[...e.target.files];e.target.value='';const n=note;if(!files.length||!n)return;
-  let media;
-  try{media=await Promise.all(files.map(async f=>new Blob([await f.arrayBuffer()],{type:f.type})))}
-  catch(x){return say('File tidak bisa dibaca. Simpan dulu ke galeri ponsel, lalu coba lagi.')}
-  if(note!==n)return;
-  let i=n.blocks.length-1,pos=n.blocks[i].length;if(last){i=last.i;pos=last.a.selectionStart}
-  const text=n.blocks[i],ins=[text.slice(0,pos)];media.forEach(m=>ins.push(m,''));ins[ins.length-1]=text.slice(pos);
-  n.blocks.splice(i,1,...ins);render();save()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-let ask;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
-$('install').onclick=async()=>{
-  if(ask){ask.prompt();ask=null;return}
-  $('status').textContent=matchMedia('(display-mode: standalone)').matches?'Aplikasi sudah terpasang.':
-    /iPhone|iPad/.test(navigator.userAgent)?'Di Safari: ketuk Bagikan, lalu Tambahkan ke Layar Utama.':'Di Chrome: ketuk ⋮, lalu Instal aplikasi atau Tambahkan ke layar utama.'};
-$('tools').onclick=()=>$('panel').hidden=!$('panel').hidden;
-async function check(){
-  const out=['Versi 3'];
-  if(!isSecureContext||!location.protocol.startsWith('http'))out.push('Alamat ini bukan https, jadi tidak bisa dipasang');
-  try{await tx('set','readwrite',s=>s.put(new ArrayBuffer(1024),'test'));await tx('set','readwrite',s=>s.delete('test'));
-    out.push('Penyimpanan normal')}
-  catch(x){out.push('Penyimpanan gagal: '+(x?.name||'error')+' '+(x?.message||''))}
-  try{const e=await navigator.storage.estimate();out.push('terpakai '+Math.round(e.usage/1e6)+' MB dari '+Math.round(e.quota/1e6)+' MB')}catch(x){}
-  out.push(navigator.serviceWorker?.controller?'siap offline':'offline belum siap, buka ulang sekali saat online');
-  $('status').textContent=out.join('. ')+'.'}
-$('check').onclick=check;
-const asURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
-$('export').onclick=async()=>{try{await queue;
-  const parts=['['];let first=true;
-  for(const n of await getAll()){
-    const blocks=await Promise.all(n.blocks.map(async b=>typeof b==='string'?b:{data:await asURL(b)}));
-    parts.push((first?'':',')+JSON.stringify({...n,blocks}));first=false}
-  parts.push(']');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));
-  a.download='cadangan-my-note.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  say('Cadangan dibuat. Cek folder Unduhan.')}catch(x){say('Cadangan gagal ('+(x?.name||'error')+').')}};
-$('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const list=JSON.parse(await f.text()),have=new Set((await getAll()).map(n=>n.id));let count=0;
-    for(const n of list){if(have.has(n.id))continue;
-      n.blocks=await Promise.all(n.blocks.map(async b=>typeof b==='string'?b:await(await fetch(b.data)).blob()));
-      const data=await pack(n);await tx('notes','readwrite',s=>s.put(data));count++}
-    await load();say(count+' catatan dipulihkan.')}
-  catch(x){say('File cadangan tidak bisa dipulihkan ('+(x?.name||'error')+').')}};
-(async()=>{try{await load();const b=await tx('set','readonly',s=>s.get('bg'));
-  if(b)wall(typeof b==='string'?await(await fetch(b)).blob():b);navigator.storage?.persist?.()}
-  catch(x){$('panel').hidden=false;check()}
-  if(!location.protocol.startsWith('http')){$('panel').hidden=false;check()}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+    <section id="settingsPage" class="page sub-page">
+      <header class="sub-header"><button class="back-button" data-go="home">‹</button><div><h1>Settings</h1><p>Make this space yours</p></div></header>
+      <div class="settings-list">
+        <div class="setting-row"><div><strong>Appearance</strong><small>Choose a calm writing canvas</small></div><button class="select-button" id="settingsTheme">Dark mode</button></div>
+        <div class="setting-row"><div><strong>Home wallpaper</strong><small>Pick an image from your device</small></div><button class="select-button" id="settingsWallpaper">Choose</button></div>
+        <div class="setting-row"><div><strong>Wallpaper shade</strong><small>Keep the home text readable</small></div><input id="shadeRange" type="range" min="0" max="75" value="25"></div>
+        <div class="setting-row"><div><strong>Backup notes</strong><small>Export your notes and embedded media</small></div><button class="select-button" id="exportButton">Export</button></div>
+        <div class="setting-row"><div><strong>Restore backup</strong><small>Import a My Notes backup file</small></div><button class="select-button" id="importButton">Import</button><input id="backupInput" type="file" accept="application/json,.json" hidden></div>
+        <p class="storage-note">Notes are stored locally in your browser. Available storage depends on your device and browser; very large media files may use substantial space. Export a backup occasionally.</p>
+      </div>
+    </section>
+    <nav class="mobile-nav" aria-label="Main navigation"><button data-nav="home" class="selected">⌂<span>Home</span></button><button data-nav="collection">▤<span>Collection</span></button><button data-nav="settings">⚙<span>Settings</span></button></nav>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
 </body></html>
