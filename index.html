@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>My Note</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#000;--ink:#f2f2f2;--mute:#8d8d8d;--line:#2a2a2a;--mark:#e8c547;color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e4e4e4;--mark:#8a6a00;color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif;min-height:100dvh;overflow-x:hidden}
+button,label.btn{font:inherit;color:inherit;background:none;border:0;min-height:46px;padding:0 14px;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center}
+button:active,label.btn:active{opacity:.5}
+[hidden]{display:none!important}
+#home{position:fixed;inset:0;background:var(--bg) center/cover no-repeat}
+#brand{position:absolute;left:22px;top:calc(env(safe-area-inset-top) + 20px);font:italic 34px/1 Georgia,serif}
+#home.pic #brand{color:#fff;text-shadow:0 1px 12px #000a}
+#dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:4px;padding:4px;border-radius:30px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);white-space:nowrap}
+#dock .main{background:var(--ink);color:var(--bg);border-radius:24px;padding:0 24px}
+#shade{position:fixed;inset:0;background:#0007;z-index:2}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:75dvh;overflow:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:10px 8px calc(env(safe-area-inset-bottom) + 14px);z-index:3}
+.sheet button,.sheet label{width:100%;text-align:left}
+.row{display:flex;border-bottom:1px solid var(--line)}
+.row .open{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 14px}
+.row b,.row small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row small{color:var(--mute)}
+.sheet .row .del{width:auto;color:var(--mute);font-size:14px}
+.empty{padding:20px 14px;color:var(--mute)}
+#editor{min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;padding:env(safe-area-inset-top) 6px 0;border-bottom:1px solid var(--line)}
+header label{color:var(--mark)}
+#page{flex:1;padding:14px 18px 40vh;width:100%;max-width:720px;margin:auto}
+#title,textarea{width:100%;border:0;outline:0;background:none;color:inherit;font:inherit}
+#title{font:italic 28px/1.3 Georgia,serif;margin-bottom:8px}
+textarea{display:block;resize:none;overflow:hidden;min-height:1.65em}
+figure{position:relative;margin:12px 0;text-align:center}
+figure img,figure video{max-width:100%;max-height:78dvh;height:auto;border-radius:6px;vertical-align:top}
+figure video{width:100%}
+figure button{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;padding:0;justify-content:center;border-radius:50%;background:#000b;color:#fff;font-size:24px}
+#msg{position:fixed;left:16px;right:16px;bottom:90px;z-index:4;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;text-align:center}
+</style></head><body>
+
+<main id="home">
+  <h1 id="brand">My Note</h1>
+  <nav id="dock"><button data-sheet="menu">Menu</button><button data-sheet="list">Catatan</button><button class="main" id="new">Tulis</button></nav>
+</main>
+
+<div id="shade" hidden></div>
+<div class="sheet" id="list" hidden></div>
+<div class="sheet" id="menu" hidden>
+  <label class="btn">Pilih gambar latar<input type="file" accept="image/*" id="bgfile" hidden></label>
+  <button id="bgdel">Hapus gambar latar</button>
+  <button id="theme">Ganti tema hitam / putih</button>
+  <button id="install" hidden>Pasang di ponsel</button>
+</div>
+
+<section id="editor" hidden>
+  <header>
+    <button id="back">Selesai</button>
+    <label class="btn">Sisipkan file<input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
+  </header>
+  <div id="page"><input id="title" placeholder="Judul"><div id="blocks"></div></div>
+</section>
+<div id="msg" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let db,note=null,last=null,timer,urls=[],bgUrl,prompt_;
+
+function open_(){return new Promise((ok,no)=>{const r=indexedDB.open('mynote',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('notes',{keyPath:'id'});r.result.createObjectStore('set')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function tx(store,mode,fn){return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
+function say(s){$('msg').textContent=s;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,3500)}
+
+function theme(t){document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#ffffff':'#000000';
+  try{localStorage.theme=t}catch(e){}}
+let saved='dark';try{saved=localStorage.theme||'dark'}catch(e){}
+theme(saved);
+
+async function background(){const b=await tx('set','readonly',s=>s.get('bg'));
+  if(bgUrl)URL.revokeObjectURL(bgUrl);
+  bgUrl=b?URL.createObjectURL(b):null;
+  $('home').style.backgroundImage=b?`url("${bgUrl}")`:'';
+  $('home').classList.toggle('pic',!!b)}
+
+function save(){clearTimeout(timer);if(!note)return Promise.resolve();
+  note.title=$('title').value;note.time=Date.now();
+  const empty=!note.title.trim()&&note.blocks.every(b=>typeof b==='string'&&!b.trim());
+  return tx('notes','readwrite',s=>empty?s.delete(note.id):s.put(note))
+    .catch(()=>say('Gagal menyimpan. Memori ponsel mungkin penuh.'))}
+function later(){clearTimeout(timer);timer=setTimeout(save,400)}
+
+function grow(a){const y=scrollY;a.style.height='auto';a.style.height=a.scrollHeight+'px';scrollTo(0,y)}
+
+function render(){
+  urls.forEach(URL.revokeObjectURL);urls=[];last=null;
+  const box=$('blocks');box.textContent='';
+  note.blocks.forEach((b,i)=>{
+    if(typeof b==='string'){
+      const a=document.createElement('textarea');a.value=b;a.rows=1;
+      if(note.blocks.length===1)a.placeholder='Mulai menulis…';
+      a.oninput=()=>{note.blocks[i]=a.value;grow(a);later()};
+      a.onfocus=()=>last={i,a};
+      box.append(a);
+    }else{
+      const f=document.createElement('figure'),video=b.type.startsWith('video/');
+      const m=document.createElement(video?'video':'img'),u=URL.createObjectURL(b);urls.push(u);
+      m.src=u;if(video){m.controls=true;m.playsInline=true;m.preload='metadata'}else m.alt=b.name||'Lampiran';
+      const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Hapus lampiran');
+      x.onclick=()=>{if(!confirm('Hapus file ini?'))return;
+        note.blocks.splice(i-1,3,[note.blocks[i-1],note.blocks[i+1]].filter(Boolean).join('\n'));
+        render();save()};
+      f.append(m,x);box.append(f);
+    }
+  });
+  box.querySelectorAll('textarea').forEach(grow);
+}
+
+function show(edit){$('editor').hidden=!edit;$('home').hidden=edit;closeSheet()}
+function edit(n){note=n;$('title').value=n.title;show(true);render();scrollTo(0,0);history.pushState({},'')}
+async function leave(){if(!note)return;await save();note=null;urls.forEach(URL.revokeObjectURL);urls=[];show(false)}
+onpopstate=leave;
+
+function closeSheet(){$('shade').hidden=$('list').hidden=$('menu').hidden=true}
+$('shade').onclick=closeSheet;
+async function list(){
+  const all=(await tx('notes','readonly',s=>s.getAll())).sort((a,b)=>b.time-a.time),box=$('list');
+  box.textContent='';
+  if(!all.length)box.innerHTML='<p class="empty">Belum ada catatan. Ketuk Tulis untuk memulai.</p>';
+  all.forEach(n=>{
+    const r=document.createElement('div');r.className='row';
+    const o=document.createElement('button');o.className='open';
+    const t=document.createElement('b'),s=document.createElement('small');
+    t.textContent=n.title||'Tanpa judul';
+    s.textContent=new Date(n.time).toLocaleDateString('id-ID')+'  '+n.blocks.filter(b=>typeof b==='string').join(' ').slice(0,80);
+    o.append(t,s);o.onclick=()=>edit(n);
+    const d=document.createElement('button');d.className='del';d.textContent='Hapus';
+    d.onclick=async()=>{if(confirm('Hapus catatan ini?')){await tx('notes','readwrite',x=>x.delete(n.id));list()}};
+    r.append(o,d);box.append(r)});
+}
+document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=async()=>{
+  if(b.dataset.sheet==='list')await list();
+  $(b.dataset.sheet).hidden=$('shade').hidden=false});
+
+$('new').onclick=()=>edit({id:Date.now(),title:'',blocks:[''],time:Date.now()});
+$('back').onclick=()=>history.back();
+$('title').oninput=later;
+$('page').onclick=e=>{if(e.target.id==='page'){const a=[...$('blocks').querySelectorAll('textarea')].pop();a.focus()}};
+
+$('files').onchange=e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(!files.length||!note)return;
+  let i=note.blocks.length-1,pos=note.blocks[i].length;
+  if(last){i=last.i;pos=last.a.selectionStart}
+  const text=note.blocks[i],ins=[text.slice(0,pos)];
+  files.forEach(f=>ins.push(f,''));
+  ins[ins.length-1]=text.slice(pos);
+  note.blocks.splice(i,1,...ins);render();save()};
+
+$('bgfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await tx('set','readwrite',s=>s.put(f,'bg'));await background();closeSheet()}catch(x){say('Gambar tidak bisa disimpan.')}};
+$('bgdel').onclick=async()=>{await tx('set','readwrite',s=>s.delete('bg'));await background();closeSheet()};
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;$('install').hidden=false});
+$('install').onclick=()=>{prompt_.prompt();$('install').hidden=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+open_().then(d=>{db=d;background();navigator.storage?.persist?.()})
+  .catch(()=>say('Penyimpanan tidak tersedia. Jangan pakai mode penyamaran.'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
