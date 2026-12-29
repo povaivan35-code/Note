@@ -23,6 +23,9 @@ button:active,label:active,.card:active{transform:scale(.95)}
 .chips{display:flex;gap:8px;margin:12px 0}
 .chips button{padding:8px 16px;border-radius:14px;background:var(--card);font-weight:600}
 .chips .on{background:#7b61ff;color:#fff}
+#panel{background:var(--card);border-radius:18px;padding:12px;margin-bottom:12px}
+#panel p{margin-bottom:8px;overflow-wrap:anywhere}
+#panel button,#panel label{display:inline-block;background:#7b61ff;color:#fff;border-radius:12px;padding:9px 14px;margin:0 6px 6px 0}
 #grid{columns:2 150px;column-gap:10px}
 .card{break-inside:avoid;display:block;width:100%;text-align:left;margin-bottom:10px;border-radius:20px;overflow:hidden;background:var(--card);border-top:7px solid var(--c);box-shadow:0 8px 18px #0004}
 .card img{width:100%;display:block}
@@ -65,7 +68,13 @@ figure button{position:absolute;top:8px;right:8px;width:44px;height:44px;border-
   <div class="hero"><h1>My Note</h1><p id="today"></p></div>
   <div class="tray">
     <input id="find" type="search" placeholder="Cari catatan…">
-    <div class="chips"><button id="all" class="on">Semua</button><button id="fav">Favorit</button><button id="bgdel">Lepas latar</button></div>
+    <div class="chips"><button id="all" class="on">Semua</button><button id="fav">Favorit</button><button id="tools">Alat</button></div>
+    <div id="panel" hidden>
+      <p id="status"></p>
+      <button id="install">Pasang di ponsel</button><button id="check">Cek penyimpanan</button>
+      <button id="export">Cadangkan</button><label>Pulihkan<input type="file" id="import" accept=".json,application/json" hidden></label>
+      <button id="bgdel">Lepas latar</button>
+    </div>
     <div id="grid"></div>
   </div>
   <nav>
@@ -88,11 +97,24 @@ figure button{position:absolute;top:8px;right:8px;width:44px;height:44px;border-
 <script>
 const $=id=>document.getElementById(id),COL=['#ff6b57','#ffc145','#16b8a6','#7b61ff','#f15bb5'];
 let db,note=null,last=null,timer,urls=[],cards=[],bgUrl,onlyFav=false;
-const opened=new Promise((ok,no)=>{const r=indexedDB.open('mynote',1);
+let conn;
+function open_(){return conn||(conn=new Promise((ok,no)=>{const r=indexedDB.open('mynote',1);
   r.onupgradeneeded=()=>{r.result.createObjectStore('notes',{keyPath:'id'});r.result.createObjectStore('set')};
-  r.onsuccess=()=>ok(db=r.result);r.onerror=()=>no(r.error)});
-async function tx(store,mode,fn){await opened;return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));
-  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
+  r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{d.close();conn=null};ok(d)};
+  r.onerror=()=>no(r.error)}).catch(e=>{conn=null;throw e}))}
+async function tx(store,mode,fn,again=true){
+  try{const db=await open_();return await new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));
+    t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||r.error)})}
+  catch(e){if(!again||e?.name==='QuotaExceededError')throw e;conn=null;return tx(store,mode,fn,false)}}
+const bufs=new WeakMap();
+async function pack(n){return{...n,blocks:await Promise.all([...n.blocks].map(async b=>{
+  if(!(b instanceof Blob))return b;
+  if(!bufs.has(b))bufs.set(b,await b.arrayBuffer());
+  return{type:b.type,buf:bufs.get(b)}}))}}
+const unpack=n=>({...n,blocks:n.blocks.map(b=>{if(typeof b==='string'||b instanceof Blob)return b;
+  const x=new Blob([b.buf],{type:b.type});bufs.set(x,b.buf);return x})});
+let queue=Promise.resolve();
+const getAll=async()=>(await tx('notes','readonly',s=>s.getAll())).map(unpack);
 function say(s){$('msg').textContent=s;$('msg').hidden=false;setTimeout(()=>$('msg').hidden=true,5000)}
 function theme(t){document.documentElement.dataset.theme=t;try{localStorage.theme=t}catch(e){}}
 let t0='dark';try{t0=localStorage.theme||t0}catch(e){}theme(t0);
@@ -115,7 +137,7 @@ $('bgfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('bgdel').onclick=async()=>{wall();try{await tx('set','readwrite',s=>s.delete('bg'))}catch(x){say('Penyimpanan tidak tersedia.')}};
 
 async function load(){
-  const all=(await tx('notes','readonly',s=>s.getAll())).sort((a,b)=>b.time-a.time);
+  await queue;const all=(await getAll()).sort((a,b)=>b.time-a.time);
   cards.forEach(URL.revokeObjectURL);cards=[];$('grid').textContent='';
   const q=$('find').value.toLowerCase();
   const list=all.filter(n=>(!onlyFav||n.fav)&&(n.title+' '+n.blocks.filter(b=>typeof b==='string').join(' ')).toLowerCase().includes(q));
@@ -132,10 +154,13 @@ async function load(){
 $('find').oninput=load;
 for(const id of ['all','fav'])$(id).onclick=()=>{onlyFav=id==='fav';$('all').classList.toggle('on',!onlyFav);$('fav').classList.toggle('on',onlyFav);load()};
 
-function save(){clearTimeout(timer);if(!note)return Promise.resolve();
-  const n=note;n.title=$('title').value;n.time=Date.now();
+function save(){clearTimeout(timer);if(!note)return queue;
+  note.title=$('title').value;note.time=Date.now();
+  const n={...note,blocks:[...note.blocks]};
   const empty=!n.title.trim()&&n.blocks.every(b=>typeof b==='string'&&!b.trim());
-  return tx('notes','readwrite',s=>empty?s.delete(n.id):s.put(n)).catch(x=>say('Gagal menyimpan ('+(x?.name||'error')+').'))}
+  return queue=queue.then(async()=>{const data=empty?null:await pack(n);
+    await tx('notes','readwrite',s=>empty?s.delete(n.id):s.put(data))})
+    .catch(x=>say('Gagal menyimpan ('+(x?.name||'error')+'). Jangan tutup aplikasi, buka Alat lalu Cek penyimpanan.'))}
 function later(){clearTimeout(timer);timer=setTimeout(save,400)}
 function grow(a){const y=scrollY;a.style.height='auto';a.style.height=a.scrollHeight+'px';scrollTo(0,y)}
 function marks(){
@@ -165,7 +190,7 @@ $('back').onclick=()=>history.back();
 $('title').oninput=later;
 $('star').onclick=()=>{note.fav=!note.fav;marks();save()};
 $('del').onclick=async()=>{if(!confirm('Hapus catatan ini?'))return;clearTimeout(timer);const id=note.id;note=null;
-  await tx('notes','readwrite',s=>s.delete(id));show(false);load();history.back()};
+  await(queue=queue.then(()=>tx('notes','readwrite',s=>s.delete(id))));show(false);load();history.back()};
 $('page').onclick=e=>{if(e.target.id==='page')[...$('blocks').querySelectorAll('textarea')].pop().focus()};
 $('files').onchange=async e=>{const files=[...e.target.files];e.target.value='';const n=note;if(!files.length||!n)return;
   let media;
@@ -176,9 +201,44 @@ $('files').onchange=async e=>{const files=[...e.target.files];e.target.value='';
   const text=n.blocks[i],ins=[text.slice(0,pos)];media.forEach(m=>ins.push(m,''));ins[ins.length-1]=text.slice(pos);
   n.blocks.splice(i,1,...ins);render();save()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+let ask;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+$('install').onclick=async()=>{
+  if(ask){ask.prompt();ask=null;return}
+  $('status').textContent=matchMedia('(display-mode: standalone)').matches?'Aplikasi sudah terpasang.':
+    /iPhone|iPad/.test(navigator.userAgent)?'Di Safari: ketuk Bagikan, lalu Tambahkan ke Layar Utama.':'Di Chrome: ketuk ⋮, lalu Instal aplikasi atau Tambahkan ke layar utama.'};
+$('tools').onclick=()=>$('panel').hidden=!$('panel').hidden;
+async function check(){
+  const out=['Versi 3'];
+  if(!isSecureContext||!location.protocol.startsWith('http'))out.push('Alamat ini bukan https, jadi tidak bisa dipasang');
+  try{await tx('set','readwrite',s=>s.put(new ArrayBuffer(1024),'test'));await tx('set','readwrite',s=>s.delete('test'));
+    out.push('Penyimpanan normal')}
+  catch(x){out.push('Penyimpanan gagal: '+(x?.name||'error')+' '+(x?.message||''))}
+  try{const e=await navigator.storage.estimate();out.push('terpakai '+Math.round(e.usage/1e6)+' MB dari '+Math.round(e.quota/1e6)+' MB')}catch(x){}
+  out.push(navigator.serviceWorker?.controller?'siap offline':'offline belum siap, buka ulang sekali saat online');
+  $('status').textContent=out.join('. ')+'.'}
+$('check').onclick=check;
+const asURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+$('export').onclick=async()=>{try{await queue;
+  const parts=['['];let first=true;
+  for(const n of await getAll()){
+    const blocks=await Promise.all(n.blocks.map(async b=>typeof b==='string'?b:{data:await asURL(b)}));
+    parts.push((first?'':',')+JSON.stringify({...n,blocks}));first=false}
+  parts.push(']');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));
+  a.download='cadangan-my-note.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  say('Cadangan dibuat. Cek folder Unduhan.')}catch(x){say('Cadangan gagal ('+(x?.name||'error')+').')}};
+$('import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const list=JSON.parse(await f.text()),have=new Set((await getAll()).map(n=>n.id));let count=0;
+    for(const n of list){if(have.has(n.id))continue;
+      n.blocks=await Promise.all(n.blocks.map(async b=>typeof b==='string'?b:await(await fetch(b.data)).blob()));
+      const data=await pack(n);await tx('notes','readwrite',s=>s.put(data));count++}
+    await load();say(count+' catatan dipulihkan.')}
+  catch(x){say('File cadangan tidak bisa dipulihkan ('+(x?.name||'error')+').')}};
 (async()=>{try{await load();const b=await tx('set','readonly',s=>s.get('bg'));
   if(b)wall(typeof b==='string'?await(await fetch(b)).blob():b);navigator.storage?.persist?.()}
-  catch(x){say('Penyimpanan tidak tersedia. Buka lewat Chrome atau Safari biasa, bukan mode penyamaran.')}})();
+  catch(x){$('panel').hidden=false;check()}
+  if(!location.protocol.startsWith('http')){$('panel').hidden=false;check()}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
