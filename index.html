@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#211b35"><meta name="description" content="A personal, offline-first journal for words, pictures, GIFs and videos.">
-  <link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css"><title>My Notes</title>
 </head>
 <body>
@@ -21,8 +21,8 @@
     <section id="collectionPage" class="page sub-page">
       <header class="sub-header"><button class="back-button" data-go="home">‹</button><div><h1>My collection</h1><p id="collectionCount">Your saved notes</p></div><button class="icon-button subtle" id="collectionCreate">＋</button></header>
       <div class="collection-tools"><label class="search-box">⌕ <input id="searchInput" placeholder="Find a note..." autocomplete="off"></label><button class="icon-button subtle" id="sortButton" title="Sort">↕</button></div>
-      <div class="size-control"><span>Cover size</span><input id="coverSize" type="range" min="0" max="3" step="1" value="1"><span id="sizeLabel">Medium</span></div>
-      <div id="notesGrid" class="notes-grid size-1"></div><div id="collectionEmpty" class="collection-empty" hidden><div>✧</div><h2>Nothing here yet</h2><p>Your next story is waiting.</p></div>
+      <div class="size-control"><label for="coverSize">Cover width</label><input id="coverSize" type="range" min="96" max="220" step="2" value="132"><output id="sizeLabel" for="coverSize">132 px</output></div>
+      <div id="notesGrid" class="notes-grid"></div><div id="collectionEmpty" class="collection-empty" hidden><div>✧</div><h2>Nothing here yet</h2><p>Your next story is waiting.</p></div>
     </section>
 
     <section id="editorPage" class="page editor-page">

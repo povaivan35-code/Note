@@ -1,26 +1,14 @@
-# My Notes
+# My Notes v1.1
 
-A local-first, installable notes/journal PWA. Notes and embedded media are stored in IndexedDB. The app shell is cached by a service worker for offline use after the first successful load.
+Offline-first personal notes app.
 
-## Run locally
+## Deploy / upload
+Upload **every file in this folder** to the same directory in your GitHub repository. The two app icons are deliberately kept in the project root (`icon-192.png` and `icon-512.png`) rather than inside a subfolder, making them easier to select in mobile GitHub upload flows. Do not omit either icon file.
 
-A service worker (and install prompt) requires HTTPS or localhost. From this folder, run:
+Enable GitHub Pages (or deploy this folder to a static host) and open the HTTPS URL on your phone. Install from the browser menu. The service worker caches the app shell for offline use after the first successful online visit.
 
-```bash
-python3 -m http.server 8080
-```
-
-Open `http://localhost:8080` on the computer. For a phone, deploy the folder to an HTTPS static host such as Cloudflare Pages, open the URL, then use the browser's **Install app / Add to Home screen** option. Load it once while online so the shell is cached.
-
-## Features
-
-- Custom home wallpaper and adjustable shade
-- Dark/light theme with a solid writing canvas
-- Rich text basics, inline images, GIFs and playable videos
-- Responsive book-cover collection based on the first inserted image
-- Adjustable cover size, search and sort
-- Local autosave and JSON backup/restore
-
-## Storage note
-
-The app does not impose a word-count or per-file upload limit. Actual storage is still subject to free space and browser/device quota. Large media may take time to save; keep backups of important notes.
+## Notes
+- Notes and embedded media are stored locally in browser IndexedDB.
+- Export backups periodically; available storage depends on the phone and browser.
+- Collection cover width can be adjusted freely from 96 to 220 pixels and is remembered on this device.
+- Custom wallpaper and theme are saved locally.
